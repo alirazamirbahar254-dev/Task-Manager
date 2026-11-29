@@ -16,18 +16,27 @@ const logout = document.querySelector("#logout")
  innerletter.textContent = localStorage.getItem("name").charAt(0).toUpperCase()
  outerletter.textContent = localStorage.getItem("name").charAt(0).toUpperCase()
 
-profile.addEventListener("click", () => {
-  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+// profile.addEventListener("click", () => {
+//   const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-  window.location.href = isLocal
-    ? "/frontend/profile/profile-settings/settings.html"
-    : "/profile/profile-settings/settings.html";
+//   window.location.href = isLocal
+//     ? "/profile/profile-settings/settings.html"
+//     : "/profile/profile-settings/settings.html";
+// });
+
+// settings.addEventListener("click", () => {
+// const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  
+// window.location.href = isLocal
+// ? "/profile/Account-settings/Account.html"
+// : "/profile/Account-settings/Account.html"
+// })
+
+
+profile.addEventListener("click", () => {
+  window.location.href = "/Task-Manager/frontend/profile/Account-settings/Account.html";
 });
 
 settings.addEventListener("click", () => {
-const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  
-window.location.href = isLocal
-? "/frontend/profile/Account-settings/Account.html"
-: "/profile/Account-settings/Account.html"
-})
+  window.location.href = "/Task-Manager/frontend/profile/profile-settings/settings.html";
+});

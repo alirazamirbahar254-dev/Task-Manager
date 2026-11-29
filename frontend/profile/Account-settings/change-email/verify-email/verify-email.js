@@ -13,7 +13,6 @@ const inputs = document.querySelectorAll(".otp-input");
 const verify = document.querySelector("#verify-btn");
 const message = document.querySelector("etupOTPInput#message");
 
-
 let split_email = email.split("@");
 let name = split_email[0];
 let name_letter = name.slice(0, 1);
@@ -45,9 +44,8 @@ const response = await fetch(`${api_base_url}/auth/change_email_otp`,{
         verify.disabled = true;
         
     const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    window.location.href = isLocal
-     ?"/frontend/profile/profile-settings/settings.html"
-     :"/profile/profile-settings/settings.html"
+    
+     window.location.href = "/Task-Manager/frontend/profile/profile-settings/settings.html";
     }
 
     }catch (error){

@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const edit = document.querySelector("#edit");
 edit.addEventListener("click", () => {
-window.location.href = "change-email/verify-your-self/verify-self.html";
+  window.location.href = "./change-email/verify-your-self/verify-self.html";
 });
 
 const logout_popup_container = document.querySelector("#logout-popup-container");

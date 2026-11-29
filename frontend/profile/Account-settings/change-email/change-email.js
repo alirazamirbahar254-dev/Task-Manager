@@ -39,8 +39,10 @@ if(!response.ok){
   
 setTimeout(() => {
    window.location.href = isLocal
-       ? "/frontend/profile/Account-settings/change-email/verify-email/verify-email.html"
+       
+       ? "/Task-Manager/frontend/profile/Account-settings/change-email/verify-email/verify-email.html"
        : "/profile/Account-settings/change-email/verify-email/verify-email.html";
+       
 }, 1500);
     verifybtn.disabled = true;
 }

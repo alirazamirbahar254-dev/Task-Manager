@@ -1,5 +1,7 @@
 // Import the dotenv package to load environment variables from a .env file
 import "dotenv/config";
+import dns from "node:dns";
+dns.setDefaultResultOrder("ipv4first");
 // Import the Pool class from the pg module to manage PostgreSQL connections
 import { Pool } from "pg";
 
@@ -12,6 +14,8 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT,
   
+  connectionTimeoutMillis: 10000,
+
   ssl: {
   rejectUnauthorized: false
 }
