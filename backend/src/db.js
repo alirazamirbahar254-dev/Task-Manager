@@ -2,6 +2,9 @@
 import "dotenv/config";
 import dns from "node:dns";
 dns.setDefaultResultOrder("ipv4first");
+import net from "node:net";
+net.setDefaultAutoSelectFamily(false);
+
 // Import the Pool class from the pg module to manage PostgreSQL connections
 import { Pool } from "pg";
 
