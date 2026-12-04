@@ -147,11 +147,12 @@ fetch("./profile/profile.html")
         <button class="status-btn"  data-action="status"  data-column="box2">Todo</button>
         <button class="status-btn"  data-action="status"  data-column="box3">In progress</button>
         <button class="status-btn"  data-action="status"  data-column="box4">Done</button>
-        <button class="status-btn"  data-action="copy">📋copy </button>
+        <button class="copy_btn"  data-action="copy">📋copy </button>
         <button class="edit-btn"    data-action="edit">✏️ Edit </button>
         <button class="delete-btn"  data-action="delete">🗑️ Delete </button>
       </div>
 `
+
 /*******************************************
 // TODO : Drag ============================
 // - Complete drag-and-drop logic.
@@ -161,7 +162,6 @@ fetch("./profile/profile.html")
 // - Improve drop position detection
 // - Update localStorage after final drop
 *******************************************/
-
     div.addEventListener("dragstart", (e) => {
     e.dataTransfer.setData("text/plain", id);
     });
@@ -468,10 +468,10 @@ console.log("collapsed:", column.classList.contains("collapsed"));
     updateCounts();
   }
 
+
   // -----------------------------
   // Add and Edit Modal Flow
   // -----------------------------
-
   addbtns.forEach(button => {
     button.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -627,6 +627,10 @@ try {
     });
   }
   
+
+
+
+
 // Refresh access token using refresh token cookie
 const refreshtoken = async () => {
 console.log("REFRESH FUNCTION CALLED")
@@ -752,6 +756,17 @@ return response;
     if (!action) return;
 
     console.log(action);
+
+    if (action === "copy") {
+      const card = button.closest(".card");
+      if (!card) return;
+      const text = ["h4", "p"]
+        .map(selector => card.querySelector(selector)?.textContent.trim())
+        .filter(Boolean)
+        .join("\n");
+      navigator.clipboard.writeText(text)
+        .catch(error => console.error("Failed to copy card text:", error));
+    }
 
     if (action === "delete") {
     const card = button.closest(".card");

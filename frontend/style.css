@@ -653,9 +653,10 @@ width:300px;
   color: var(--accent)
 }
 
-/* Action buttons for editing or deleting the selected card. */
+/* Action buttons for cards. */
 .edit-btn,
-.delete-btn{
+.delete-btn,
+.copy_btn {
 
     width: 100%;
     padding: 6px 10px;
@@ -690,6 +691,14 @@ width:300px;
 
 .delete-btn:hover{
     background: rgba(220, 38, 38, .1);
+}
+
+.copy_btn {
+    color: var(--accent);
+}
+
+.copy_btn:hover {
+    background: var(--accent-soft);
 }
 
 /* =========================================================
