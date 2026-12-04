@@ -13,6 +13,7 @@ app.use(cookieParser());
 
 app.use(cors({
     origin: [
+        "http://127.0.0.1:5501",
         "http://127.0.0.1:5500",
         "http://localhost:5500",
         "https://task-manager-frontend-gmu4m4nma-aliraza-s-project.vercel.app",

@@ -1,8 +1,13 @@
 // Import the dotenv package to load environment variables from a .env file
 import "dotenv/config";
+
 import dns from "node:dns";
 dns.setDefaultResultOrder("ipv4first");
+
+// Node.js ka built-in networking module import karta hai.
 import net from "node:net";
+
+// Node.js ko multiple IP addresses (IPv4 aur IPv6) automatically try karne se rokta hai.
 net.setDefaultAutoSelectFamily(false);
 
 // Import the Pool class from the pg module to manage PostgreSQL connections
