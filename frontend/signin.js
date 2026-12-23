@@ -50,8 +50,9 @@ form.addEventListener("submit", async (event) => {
         alert("OAuth return URL missing");
         return;
     }
-
+      alert("CALLING OAUTH SESSION");
     const sessionResponse = await fetch(`${api_base_url}/oauth/session`, {
+      
         method: "POST",
         credentials: "include",
         headers: {
