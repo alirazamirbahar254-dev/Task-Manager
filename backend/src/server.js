@@ -1,5 +1,8 @@
 import accountCleanup from "./jobs/accountCleanup.js";
 import cron from "node-cron";
+import { createRequestListener } from "@remix-run/node-fetch-server";
+import mcpHandler from "./mcp.js";
+import oauthRoutes from "./oauth.js";
 
 import express from "express";
 import dotenv from "dotenv";
@@ -24,9 +27,27 @@ app.use(cors({
     credentials: true
 }));
 app.options(/.*/, cors());
+app.all("/mcp", createRequestListener(mcpHandler));
 app.use(express.json());
-app.use(taskRoutes);
+app.get("/.well-known/oauth-authorization-server", (req, res) => {
+  console.log("DISCOVERY WORKING");
 
+  const base = process.env.MCP_OAUTH_ISSUER ||
+    `${req.protocol}://${req.get("host")}`;
+
+  res.json({
+    issuer: base,
+    authorization_endpoint: `${base}/oauth/authorize`,
+    token_endpoint: `${base}/oauth/token`,
+    registration_endpoint: `${base}/oauth/register`,
+    response_types_supported: ["code"],
+    grant_types_supported: ["authorization_code"],
+    code_challenge_methods_supported: ["S256"],
+    token_endpoint_auth_methods_supported: ["none"]
+  });
+});
+app.use(oauthRoutes);
+app.use(taskRoutes);
 // added aa time schedule for cleanup tha expire users basis on contry 
 cron.schedule("0 0 * * *", () => {
   accountCleanup();

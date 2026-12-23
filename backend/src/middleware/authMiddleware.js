@@ -24,6 +24,7 @@ jwt.verify(token, secret, async(error, decode) => {
     return res.status(401).json({
     error:'Invalid or expired token'})
 }
+
 try{ 
 // fetching the user from database using the user_id from the token payload
 const user = await pool.query(`select * from users where id = $1`, [decode.user_id]);
@@ -34,10 +35,12 @@ if(!user.rows.length) {
 }
 
 const token_number = user.rows[0].token_number;
-if(token_number !== decode.token_number){
+if (
+    token_number !== decode.token_number
+) {
     return res.status(401).json({
-    error: 'Token has been invalidated'
-    })
+        error: "Token has been invalidated"
+    });
 }
 
 req.loginuser = decode
