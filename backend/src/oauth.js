@@ -188,7 +188,7 @@ router.post("/oauth/session", authMiddleware, async (req, res) => {
       secure,
       sameSite: secure ? "none" : "lax",
       path: "/oauth",
-      maxAge: 10 * 60 * 1000
+      maxAge:  10 * 24 * 60 * 60 * 1000
     });
 
     res.json({ success: true, csrf });
