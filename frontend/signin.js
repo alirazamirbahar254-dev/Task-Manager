@@ -59,14 +59,13 @@ form.addEventListener("submit", async (event) => {
             Authorization: `Bearer ${data.token}`
         }
     });
-    console.log("SESSION RESPONSE:", sessionResponse.status);
 
     if (!sessionResponse.ok) {
       console.log("OAUTH SESSION STATUS:", sessionResponse.status);
             return;
         }
       
-        window.location.assign(returnTo);
+        window.open(returnTo, "_self");
       
         return;
     }
