@@ -179,7 +179,7 @@ router.post("/oauth/session", authMiddleware, async (req, res) => {
       token_number: req.loginuser.token_number,
       purpose: "mcp_oauth_session",
       csrf
-    }, secret, { expiresIn: "10m" });
+    }, secret, { expiresIn: "10d" });
 
     const secure = isSecureRequest(req);
 
@@ -242,7 +242,7 @@ router.get("/oauth/session/continue", async (req, res) => {
       secure: isSecureRequest(req),
       sameSite: "lax",
       path: "/oauth",
-      maxAge: 10 * 60 * 1000
+      maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
     return res.redirect(return_to);
