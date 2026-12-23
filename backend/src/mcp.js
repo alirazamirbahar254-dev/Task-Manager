@@ -61,7 +61,7 @@ const handler = createMcpHandler((server) => {
       inputSchema: z.object({
         title: z.string(),
         description: z.string().optional(),
-        columnid: z.string().default("box2")
+        columnid: z.string().default("todo")
       })
     },
     async ({ title, description, columnid }, ctx) => {

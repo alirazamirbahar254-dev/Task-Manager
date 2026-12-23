@@ -348,7 +348,7 @@ width:300px;
   max-width: 1600px;
 }
 
-#box1, #box2, #box3, #box4{
+#backlogs, #todo, #inprogress, #done{
    background: var(--surface);
     max-width: 330px;
 }

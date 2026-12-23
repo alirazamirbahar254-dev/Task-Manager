@@ -143,10 +143,10 @@ fetch("./profile/profile.html")
       <h4>${title}</h4>
       <p>${description}</p>
       <div class="statusBaar">
-        <button class="status-btn"  data-action="status"  data-column="box1">Backlogs</button>
-        <button class="status-btn"  data-action="status"  data-column="box2">Todo</button>
-        <button class="status-btn"  data-action="status"  data-column="box3">In progress</button>
-        <button class="status-btn"  data-action="status"  data-column="box4">Done</button>
+        <button class="status-btn"  data-action="status"  data-column="backlogs">Backlogs</button>
+        <button class="status-btn"  data-action="status"  data-column="todo">Todo</button>
+        <button class="status-btn"  data-action="status"  data-column="inprogress">In progress</button>
+        <button class="status-btn"  data-action="status"  data-column="done">Done</button>
         <button class="copy_btn"  data-action="copy">📋copy </button>
         <button class="edit-btn"    data-action="edit">✏️ Edit </button>
         <button class="delete-btn"  data-action="delete">🗑️ Delete </button>
@@ -489,7 +489,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
 
 /* Open the add popup with Ctrl + O */
-    activeColumn = document.getElementById("ox1");
+    activeColumn = document.getElementById("backlogs");
     box = activeColumn.querySelector(".box");
 
     columnbox.classList.add("active");
