@@ -41,26 +41,30 @@ form.addEventListener("submit", async (event) => {
         localStorage.setItem("name", data.name);
         localStorage.setItem("email", data.email);
 
-        if (oauthReturn === "true") {
-            const sessionResponse = await fetch(`${api_base_url}/oauth/session`, {
-                method: "POST",
-                credentials: "include",
-                headers: {
-                    Authorization: `Bearer ${data.token}`
-                }
-            });
+       if (oauthReturn === "true") {
+    const returnTo = params.get("return_to");
 
-            if (!sessionResponse.ok) {
-                alert("OAuth session creation failed");
-                return;
-            }
+    if (!returnTo) {
+        alert("OAuth return URL missing");
+        return;
+    }
 
-            const returnTo = params.get("return_to");
+    const sessionResponse = await fetch(`${api_base_url}/oauth/session`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            Authorization: `Bearer ${data.token}`
+        }
+    });
 
-            if (returnTo) {
-                window.location.href = returnTo;
-                return;
-            }
+    if (!sessionResponse.ok) {
+        alert("OAuth session creation failed");
+        return;
+    }
+
+    window.location.href = returnTo;
+    return;
+}
         }
 
         window.location.href = "index.html";
