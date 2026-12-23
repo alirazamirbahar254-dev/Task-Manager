@@ -1,7 +1,7 @@
 import api_base_url from "./config.js";
 const signin = document.querySelector("#signin");
 const form = document.querySelector("form");
-const signup = document.querySelector("#signup");
+const signup = document.querySelector("#login");
 const forgotpassword=document.querySelector("#forgotpassword")
 
 signup.addEventListener("click", () =>{
