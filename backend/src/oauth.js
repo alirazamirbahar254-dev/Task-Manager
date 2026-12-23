@@ -356,5 +356,16 @@ router.get("/.well-known/oauth-authorization-server", (req, res) => {
     token_endpoint_auth_methods_supported: ["none"]
   });
 });
+// OAuth Protected Resource metadata
+router.get("/.well-known/oauth-protected-resource", (req, res) => {
+  const base = issuer || `${req.protocol}://${req.get("host")}`;
+
+  res.json({
+    resource: `${base}/mcp`,
+    authorization_servers: [base],
+    scopes_supported: ["tasks:read"],
+    bearer_methods_supported: ["header"]
+  });
+});
 
 export default router;
