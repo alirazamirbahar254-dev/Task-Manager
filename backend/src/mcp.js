@@ -3,11 +3,6 @@ import { z } from "zod";
 import jwt from "jsonwebtoken";
 import pool from "./db.js";
 
-// Add user_id to existing MCP tasks table
-await pool.query(`
-  ALTER TABLE mcp_tasks
-  ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE
-`);
 await pool.query(`
   CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
     code_hash TEXT PRIMARY KEY,
@@ -77,9 +72,9 @@ if (!userId) {
 }
 
       const result = await pool.query(
-        `INSERT INTO mcp_tasks
-         (title, description, columnid, user_id)
-         VALUES ($1, $2, $3, $4) RETURNING *`,
+        `INSERT INTO tasks
+         (title, description, columnid, completed, user_id)
+         VALUES ($1, $2, $3, FALSE, $4) RETURNING *`,
         [title, description || "", columnid, userId]
       );
 
@@ -95,7 +90,7 @@ if (!userId) {
   server.registerTool(
     "get_tasks",
     { description: "Get user's tasks" },
-    async (_, ctx) => {
+    async (ctx) => {
       const userId = ctx.http?.authInfo?.extra?.userId;
 
 if (!userId) {
@@ -103,7 +98,7 @@ if (!userId) {
 }
 
       const result = await pool.query(
-        "SELECT * FROM mcp_tasks WHERE user_id = $1 ORDER BY id DESC",
+        "SELECT * FROM tasks WHERE user_id = $1 ORDER BY id DESC",
         [userId]
       );
 
@@ -152,7 +147,7 @@ if (!userId) {
       values.push(id, userId);
 
       const result = await pool.query(
-        `UPDATE mcp_tasks SET ${setClause}
+        `UPDATE tasks SET ${setClause}
          WHERE id = $${values.length - 1}
          AND user_id = $${values.length}
          RETURNING *`,
@@ -184,7 +179,7 @@ if (!userId) {
 }
 
       const result = await pool.query(
-        `DELETE FROM mcp_tasks
+        `DELETE FROM tasks
          WHERE id = $1 AND user_id = $2
          RETURNING *`,
         [id, userId]
