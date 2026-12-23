@@ -1,6 +1,6 @@
 import api_base_url from "./config.js";
 const signin = document.querySelector("#signin");
-const login = document.querySelector("#login");
+const form = document.querySelector("form");
 const signup = document.querySelector("#signup");
 const forgotpassword=document.querySelector("#forgotpassword")
 
@@ -8,11 +8,15 @@ signup.addEventListener("click", () =>{
 window.location = "signup.html"
 });
 
-login.addEventListener("click", async () =>{
+form.addEventListener("submit", async (event) =>{
+event.preventDefault();
 
 const email = document.querySelector("#email").value;
 const password = document.querySelector("#password").value;
 try {
+  
+const params = new URLSearchParams(window.location.search);
+const oauthReturn = params.get("oauth_return");
 
 const userdata = {email:email, password:password}
 console.log("before fetch");
@@ -40,8 +44,28 @@ localStorage.setItem("token", data.token);
 localStorage.setItem("name", data.name);
 localStorage.setItem("email", data.email);
 
-window.location = "index.html";
-console.log(data)
+if (oauthReturn === "true") {
+  const sessionResponse = await fetch(`${api_base_url}/oauth/session`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Authorization: `Bearer ${data.token}`
+    }
+  });
+
+  if (!sessionResponse.ok) {
+    alert("OAuth session creation failed");
+    return;
+  }
+}
+
+const returnTo = params.get("return_to");
+
+if (oauthReturn === "true" && returnTo) {
+  window.location.href = returnTo;
+} else {
+  window.location.href = "index.html";
+}
 
 }
 catch(error) {
