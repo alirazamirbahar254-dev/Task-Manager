@@ -164,7 +164,8 @@ refreshtoken = jwt.sign(payload, refresh, {expiresIn : '10d'})
 }
 
 // Store refresh token securely in an HttpOnly cookie
-res.cookie("refreshtoken", refreshtoken, {httpOnly : true, sameSite: "lax"
+res.cookie("refreshtoken", refreshtoken, {httpOnly : true, sameSite: "none",
+secure: true
 })
 console.log("Refresh cookie set");
 res.status(200).json({token, name, email: useremail})
@@ -219,7 +220,8 @@ const token = jwt.sign(payload, accessSecret, {expiresIn : '1h'})
 const refreshtoken = jwt.sign(payload,refreshSecret, {expiresIn: "10d"} )
 console.log("NEW REFRESH TOKEN:", refreshtoken);
 
-res.cookie("refreshtoken", refreshtoken, {httpOnly:true, sameSite: "lax" })
+res.cookie("refreshtoken", refreshtoken, {httpOnly:true, sameSite: "none",
+secure: true })
 const succses = await pool.query(`update users SET last_refresh = CURRENT_TIMESTAMP  where id =$1`,[decode.user_id])
 console.log("NEW REFRESH COOKIE SET");
 res.status(200).json({token})
