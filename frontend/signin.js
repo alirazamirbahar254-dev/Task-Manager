@@ -58,6 +58,7 @@ form.addEventListener("submit", async (event) => {
     });
 
     if (!sessionResponse.ok) {
+      console.log("OAUTH SESSION STATUS:", sessionResponse.status);
         alert("OAuth session creation failed");
             return;
         }
