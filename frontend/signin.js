@@ -60,15 +60,14 @@ form.addEventListener("submit", async (event) => {
         }
     });
     console.log("SESSION RESPONSE:", sessionResponse.status);
-    alert("SESSION STATUS: " + sessionResponse.status);
 
     if (!sessionResponse.ok) {
       console.log("OAUTH SESSION STATUS:", sessionResponse.status);
-        alert("OAuth session creation failed");
             return;
         }
-        alert("REDIRECTING TO AUTHORIZE");
+      
         window.location.href = returnTo;
+        alert("REDIRECT COMMAND EXECUTED");
         return;
     }
         
