@@ -44,6 +44,7 @@ form.addEventListener("submit", async (event) => {
        if (oauthReturn === "true") {
         alert("OAUTH REDIRECT BLOCK ENTERED");
     const returnTo = params.get("return_to");
+    alert("RETURN TO: " + returnTo);
 
     if (!returnTo) {
         alert("OAuth return URL missing");
