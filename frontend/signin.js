@@ -66,7 +66,7 @@ form.addEventListener("submit", async (event) => {
             return;
         }
       
-        window.location.href = returnTo;
+        window.location.assign(returnTo);
         alert("REDIRECT COMMAND EXECUTED");
         return;
     }
