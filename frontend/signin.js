@@ -42,6 +42,7 @@ form.addEventListener("submit", async (event) => {
         localStorage.setItem("email", data.email);
 
        if (oauthReturn === "true") {
+        alert("OAUTH REDIRECT BLOCK ENTERED");
     const returnTo = params.get("return_to");
 
     if (!returnTo) {
