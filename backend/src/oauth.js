@@ -96,11 +96,11 @@ router.post("/oauth/session", authMiddleware, (req, res) => {
 
   res.cookie("mcp_oauth_session", session, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: true,
+    sameSite: "none",
     path: "/oauth",
     maxAge: 10 * 60 * 1000
-  });
+    });
 
   res.json({ success: true, csrf });
 });
