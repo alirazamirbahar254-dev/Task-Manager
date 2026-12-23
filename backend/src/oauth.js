@@ -149,7 +149,7 @@ router.get("/oauth/authorize", async (req, res) => {
         const authorizeUrl = `${baseUrl}${req.originalUrl}`;
 
         const frontendUrl = process.env.FRONTEND_URL || "https://task-manager-frontend-plum-alpha.vercel.app";
-        const loginUrl = new URL("/frontend/signin.html", frontendUrl);
+        const loginUrl = new URL("/signin.html", frontendUrl);
 
         loginUrl.searchParams.set("oauth_return", "true");
         loginUrl.searchParams.set("return_to", authorizeUrl);
