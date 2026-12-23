@@ -98,6 +98,7 @@ router.post("/oauth/session", authMiddleware, (req, res) => {
     httpOnly: true,
     secure: true,
     sameSite: "none",
+    partitioned: true,
     path: "/oauth",
     maxAge: 10 * 60 * 1000
     });
