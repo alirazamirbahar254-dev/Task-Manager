@@ -42,15 +42,15 @@ form.addEventListener("submit", async (event) => {
         localStorage.setItem("email", data.email);
 
        if (oauthReturn === "true") {
-        alert("OAUTH REDIRECT BLOCK ENTERED");
+        
     const returnTo = params.get("return_to");
-    alert("RETURN TO: " + returnTo);
+    
 
     if (!returnTo) {
-        alert("OAuth return URL missing");
+        
         return;
     }
-      alert("CALLING OAUTH SESSION");
+      
     const sessionResponse = await fetch(`${api_base_url}/oauth/session`, {
       
         method: "POST",
@@ -67,7 +67,7 @@ form.addEventListener("submit", async (event) => {
         alert("OAuth session creation failed");
             return;
         }
-
+        alert("REDIRECTING TO AUTHORIZE");
         window.location.href = returnTo;
         return;
     }
