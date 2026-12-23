@@ -59,13 +59,13 @@ form.addEventListener("submit", async (event) => {
 
     if (!sessionResponse.ok) {
         alert("OAuth session creation failed");
+            return;
+        }
+
+        window.location.href = returnTo;
         return;
     }
-
-    window.location.href = returnTo;
-    return;
-}
-        }
+        
 
         window.location.href = "index.html";
 
