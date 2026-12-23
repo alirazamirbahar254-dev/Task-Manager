@@ -52,22 +52,24 @@ form.addEventListener("submit", async (event) => {
     }
       
     const sessionResponse = await fetch(`${api_base_url}/oauth/session`, {
-      
         method: "POST",
         credentials: "include",
         headers: {
-            Authorization: `Bearer ${data.token}`
-        }
+            Authorization: `Bearer ${data.token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ return_to: returnTo })
     });
 
     if (!sessionResponse.ok) {
-      console.log("OAUTH SESSION STATUS:", sessionResponse.status);
-            return;
-        }
-      
-        window.open(returnTo, "_self");
-      
+        console.log("OAUTH SESSION STATUS:", sessionResponse.status);
+        alert("OAuth session creation failed");
         return;
+    }
+
+    const sessionData = await sessionResponse.json();
+    window.location.href = sessionData.redirect_url || returnTo;
+    return;
     }
         
 

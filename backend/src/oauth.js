@@ -11,6 +11,48 @@ router.use(express.urlencoded({ extended: false }));
 const secret = process.env.JWT_SECRET;
 const issuer = process.env.MCP_OAUTH_ISSUER;
 
+const getBaseUrl = (req) => {
+  if (issuer) return issuer.replace(/\/+$/, "");
+  const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const proto = forwardedProto || req.protocol;
+  const host = forwardedHost || req.get("host");
+  return `${proto}://${host}`;
+};
+
+const isSecureRequest = (req) => {
+  if (issuer?.startsWith("https://")) return true;
+  const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  return (forwardedProto || req.protocol) === "https";
+};
+
+const isValidReturnTo = (returnTo, baseUrl) => {
+  if (typeof returnTo !== "string" || !returnTo) return false;
+  try {
+    const parsedReturn = new URL(returnTo);
+    const parsedBase = new URL(baseUrl);
+    return (
+      parsedReturn.origin === parsedBase.origin &&
+      parsedReturn.pathname === "/oauth/authorize"
+    );
+  } catch {
+    return false;
+  }
+};
+
+const redirectToSignin = (req, res) => {
+  const baseUrl = getBaseUrl(req);
+  const authorizeUrl = `${baseUrl}${req.originalUrl}`;
+
+  const frontendUrl = process.env.FRONTEND_URL || "https://task-manager-frontend-plum-alpha.vercel.app";
+  const loginUrl = new URL("/signin.html", frontendUrl);
+
+  loginUrl.searchParams.set("oauth_return", "true");
+  loginUrl.searchParams.set("return_to", authorizeUrl);
+
+  return res.redirect(loginUrl.toString());
+};
+
 const hash = (value) =>
   crypto.createHash("sha256").update(value).digest("base64url");
 
@@ -26,6 +68,19 @@ await pool.query(`
     client_id TEXT PRIMARY KEY,
     client_name TEXT NOT NULL,
     redirect_uris JSONB NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+// Single-use cross-origin -> first-party OAuth session handoff tickets
+await pool.query(`
+  CREATE TABLE IF NOT EXISTS oauth_session_handoffs (
+    ticket_hash TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_number INT NOT NULL,
+    return_to TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
   )
 `);
@@ -83,27 +138,118 @@ router.post("/oauth/register", async (req, res) => {
   }
 });
 
-// Existing Task Manager JWT -> OAuth browser session
-router.post("/oauth/session", authMiddleware, (req, res) => {
-  const csrf = crypto.randomBytes(24).toString("base64url");
+// Existing Task Manager JWT -> OAuth browser session (single-use first-party handoff)
+router.post("/oauth/session", authMiddleware, async (req, res) => {
+  try {
+    const returnTo = req.body?.return_to;
+    const baseUrl = getBaseUrl(req);
+    const csrf = crypto.randomBytes(24).toString("base64url");
 
-  const session = jwt.sign({
-    user_id: req.loginuser.user_id,
-    token_number: req.loginuser.token_number,
-    purpose: "mcp_oauth_session",
-    csrf
-  }, secret, { expiresIn: "10m" });
+    if (returnTo !== undefined) {
+      if (!isValidReturnTo(returnTo, baseUrl)) {
+        return res.status(400).json({ error: "Invalid return_to URL" });
+      }
 
-  res.cookie("mcp_oauth_session", session, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    partitioned: true,
-    path: "/oauth",
-    maxAge: 10 * 60 * 1000
+      const ticket = crypto.randomBytes(32).toString("base64url");
+
+      await pool.query(
+        `INSERT INTO oauth_session_handoffs
+         (ticket_hash, user_id, token_number, return_to, expires_at)
+         VALUES ($1, $2, $3, $4, NOW() + INTERVAL '2 minutes')`,
+        [
+          hash(ticket),
+          req.loginuser.user_id,
+          req.loginuser.token_number,
+          returnTo
+        ]
+      );
+
+      const continueUrl = new URL("/oauth/session/continue", baseUrl);
+      continueUrl.searchParams.set("ticket", ticket);
+
+      return res.json({
+        success: true,
+        csrf,
+        redirect_url: continueUrl.toString()
+      });
+    }
+
+    const session = jwt.sign({
+      user_id: req.loginuser.user_id,
+      token_number: req.loginuser.token_number,
+      purpose: "mcp_oauth_session",
+      csrf
+    }, secret, { expiresIn: "10m" });
+
+    const secure = isSecureRequest(req);
+
+    res.cookie("mcp_oauth_session", session, {
+      httpOnly: true,
+      secure,
+      sameSite: secure ? "none" : "lax",
+      path: "/oauth",
+      maxAge: 10 * 60 * 1000
     });
 
-  res.json({ success: true, csrf });
+    res.json({ success: true, csrf });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to create OAuth session" });
+  }
+});
+
+// Top-level first-party navigation sets mcp_oauth_session cookie and redirects to /oauth/authorize
+router.get("/oauth/session/continue", async (req, res) => {
+  try {
+    const ticket = req.query?.ticket;
+
+    if (typeof ticket !== "string" || !ticket) {
+      return res.status(400).send("Missing OAuth session ticket");
+    }
+
+    const consumed = await pool.query(
+      `UPDATE oauth_session_handoffs
+       SET used_at = NOW()
+       WHERE ticket_hash = $1
+         AND used_at IS NULL
+         AND expires_at > NOW()
+       RETURNING user_id, token_number, return_to`,
+      [hash(ticket)]
+    );
+
+    if (!consumed.rowCount) {
+      return res.status(401).send("OAuth session expired, please sign in again");
+    }
+
+    const { user_id, token_number, return_to } = consumed.rows[0];
+    const baseUrl = getBaseUrl(req);
+
+    if (!isValidReturnTo(return_to, baseUrl)) {
+      return res.status(400).send("Invalid OAuth return URL");
+    }
+
+    const csrf = crypto.randomBytes(24).toString("base64url");
+
+    const session = jwt.sign({
+      user_id,
+      token_number,
+      purpose: "mcp_oauth_session",
+      csrf
+    }, secret, { expiresIn: "10m" });
+
+    res.cookie("mcp_oauth_session", session, {
+      httpOnly: true,
+      secure: isSecureRequest(req),
+      sameSite: "lax",
+      path: "/oauth",
+      maxAge: 10 * 60 * 1000
+    });
+
+    return res.redirect(return_to);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).send("Failed to continue OAuth session");
+  }
 });
 
 // Authorization endpoint
@@ -146,22 +292,27 @@ router.get("/oauth/authorize", async (req, res) => {
     const session = req.cookies?.mcp_oauth_session;
 
     if (!session) {
-        const baseUrl = issuer || `${req.protocol}://${req.get("host")}`;
-        const authorizeUrl = `${baseUrl}${req.originalUrl}`;
+      return redirectToSignin(req, res);
+    }
 
-        const frontendUrl = process.env.FRONTEND_URL || "https://task-manager-frontend-plum-alpha.vercel.app";
-        const loginUrl = new URL("/signin.html", frontendUrl);
-
-        loginUrl.searchParams.set("oauth_return", "true");
-        loginUrl.searchParams.set("return_to", authorizeUrl);
-
-        return res.redirect(loginUrl.toString());
-        }
-
-    const user = jwt.verify(session, secret);
+    let user;
+    try {
+      user = jwt.verify(session, secret);
+    } catch (err) {
+      if (
+        err.name === "TokenExpiredError" ||
+        err.name === "JsonWebTokenError" ||
+        err.name === "NotBeforeError"
+      ) {
+        res.clearCookie("mcp_oauth_session", { path: "/oauth" });
+        return redirectToSignin(req, res);
+      }
+      throw err;
+    }
 
     if (user.purpose !== "mcp_oauth_session") {
-      return res.status(401).send("Invalid OAuth session");
+      res.clearCookie("mcp_oauth_session", { path: "/oauth" });
+      return redirectToSignin(req, res);
     }
 
     res.send(`
@@ -212,6 +363,17 @@ router.post("/oauth/authorize", async (req, res) => {
       resource,
       state
     } = req.body;
+
+    if (
+      typeof code_challenge !== "string" ||
+      !/^[A-Za-z0-9_-]{43}$/.test(code_challenge) ||
+      typeof scope !== "string" ||
+      !scope.split(" ").includes("tasks:read") ||
+      typeof resource !== "string" ||
+      !resource
+    ) {
+      return res.status(400).send("Invalid authorization request");
+    }
 
     const client = await pool.query(
       "SELECT * FROM oauth_clients WHERE client_id = $1",
@@ -293,7 +455,7 @@ router.post("/oauth/token", async (req, res) => {
     if (
       auth.client_id !== client_id ||
       auth.redirect_uri !== redirect_uri ||
-      auth.resource !== resource ||
+      (resource !== undefined && auth.resource !== resource) ||
       hash(code_verifier) !== auth.code_challenge
     ) {
       return res.status(400).json({ error: "invalid_grant" });
@@ -344,7 +506,7 @@ router.post("/oauth/token", async (req, res) => {
 // OAuth Authorization Server metadata
 router.get("/.well-known/oauth-authorization-server", (req, res) => {
     console.log("OAUTH DISCOVERY HIT");
-  const base = issuer || `${req.protocol}://${req.get("host")}`;
+  const base = getBaseUrl(req);
 
   res.json({
     issuer: base,
@@ -359,7 +521,7 @@ router.get("/.well-known/oauth-authorization-server", (req, res) => {
 });
 // OAuth Protected Resource metadata
 router.get("/.well-known/oauth-protected-resource", (req, res) => {
-  const base = issuer || `${req.protocol}://${req.get("host")}`;
+  const base = getBaseUrl(req);
 
   res.json({
     resource: `${base}/mcp`,

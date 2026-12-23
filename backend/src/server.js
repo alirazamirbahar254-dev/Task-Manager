@@ -12,6 +12,7 @@ import cors from "cors";
 import taskRoutes from "./routes/routes.js";
 import cookieParser from "cookie-parser";
 const app = express();
+app.set("trust proxy", 1);
 app.use(cookieParser());
 
 app.use(cors({
